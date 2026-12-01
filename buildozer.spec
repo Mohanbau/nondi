@@ -66,6 +66,10 @@ android.accept_sdk_license = True
 # (list) The Android archs to build for, choices: armeabi-v7a, arm64-v8a, x86, x86_64
 android.archs = arm64-v8a,armeabi-v7a
 
+# (str) python-for-android branch to use, defaults to master
+# Pinned to v2023.09.16 (Python 3.10.10) for Pygame 2.1.0 compatibility (longintrepr.h)
+p4a.branch = v2023.09.16
+
 # (str) python-for-android bootstrap to use for android builds
 p4a.bootstrap = sdl2
 
