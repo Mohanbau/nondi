@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Nondi: Grama Grid (Village Hopscotch)</title>
+  <!-- Google Fonts for Tamil/Indian temple display fonts & clean body text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kavivanar&family=Yatra+One&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-container">
+    <!-- Environment Background Canvas (Western Ghats, Sky, Banyan Tree, Stone Floor, Toranam, Lamps) -->
+    <canvas id="bg-canvas"></canvas>
+    
+    <!-- Gameplay & Interactive Canvas (Grid, Player, NPCs, Stone, Particles) -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top Navigation & Audio Control Bar -->
+    <div id="top-bar">
+      <div class="brand-title">
+        <span class="temple-icon">🛕</span>
+        <span class="brand-text">NONDI: GRAMA GRID</span>
+      </div>
+      <div class="audio-controls">
+        <button id="audio-toggle-btn" class="icon-btn" title="Toggle Music & SFX">
+          <span id="audio-icon">🔊</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- HUD Overlay (Temple Gopuram Card Chrome) -->
+    <div id="hud" class="overlay-ui hidden">
+      <div class="gopuram-header">
+        <div class="gopuram-crest"></div>
+        <div class="hud-top-row">
+          <!-- Score Box -->
+          <div class="hud-card temple-card">
+            <span class="hud-label">SCORE</span>
+            <span id="score-val" class="hud-value gold-text">0</span>
+          </div>
+
+          <!-- Level Box -->
+          <div class="hud-card temple-card text-center">
+            <span class="hud-label">ROUND</span>
+            <span id="level-val" class="hud-value level-text">1 / 8</span>
+          </div>
+
+          <!-- Fouls / Lucky Stone Box -->
+          <div class="hud-card temple-card text-right">
+            <span class="hud-label">FOULS</span>
+            <div id="fouls-container" class="fouls-indicator">
+              <span class="foul-dot"></span>
+              <span class="foul-dot"></span>
+              <span class="foul-dot"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Balance Meter Bar -->
+        <div class="balance-container">
+          <div class="balance-label-row">
+            <span class="balance-title">PATIENCE & BALANCE</span>
+            <span id="balance-percent">100%</span>
+          </div>
+          <div class="balance-bar-bg">
+            <div id="balance-bar"></div>
+          </div>
+        </div>
+
+        <!-- Active Blessings Status Bar -->
+        <div id="blessings-bar" class="blessings-container">
+          <!-- Dynamic blessing chips added here -->
+        </div>
+      </div>
+
+      <!-- Action Touch Controls Bar (Bottom of HUD) -->
+      <div id="action-controls" class="action-bar pointer-active">
+        <button id="btn-action-toss" class="action-btn primary-btn">
+          <span class="btn-icon">🎯</span>
+          <span class="btn-text">TOSS STONE</span>
+        </button>
+        <button id="btn-action-hop" class="action-btn secondary-btn hidden">
+          <span class="btn-icon">🦵</span>
+          <span class="btn-text">HOP NEXT</span>
+        </button>
+        <button id="btn-action-double" class="action-btn secondary-btn hidden">
+          <span class="btn-icon">👣</span>
+          <span class="btn-text">LAND BOTH FEET</span>
+        </button>
+        <button id="btn-action-turn" class="action-btn secondary-btn hidden">
+          <span class="btn-icon">🔄</span>
+          <span class="btn-text">TURN AROUND</span>
+        </button>
+        <button id="btn-action-pickup" class="action-btn accent-btn hidden">
+          <span class="btn-icon">🪨</span>
+          <span class="btn-text">PICK UP STONE</span>
+        </button>
+        <button id="btn-action-exit" class="action-btn success-btn hidden">
+          <span class="btn-icon">🏁</span>
+          <span class="btn-text">EXIT GRID</span>
+        </button>
+      </div>
+
+      <!-- Keyboard Tips Bar -->
+      <div class="key-hints">
+        <span class="key-hint"><kbd>SPACE</kbd> Action</span>
+        <span class="key-hint"><kbd>↑</kbd> Hop</span>
+        <span class="key-hint"><kbd>↓</kbd> Pick Up</span>
+        <span class="key-hint"><kbd>T</kbd> Turn</span>
+      </div>
+    </div>
+
+    <!-- Start Screen Overlay -->
+    <div id="start-screen" class="screen-overlay">
+      <div class="temple-frame animate-gopuram">
+        <div class="temple-header-decoration">
+          <div class="toranam-preview"></div>
+          <h1 class="game-title">Nondi: Grama Grid</h1>
+          <p class="subtitle-tamil">கிராமத்து நண்டி விளையாட்டு</p>
+          <p class="tagline">A Slice of Tamil Nadu Courtyard Hopscotch</p>
+        </div>
+
+        <div class="courtyard-intro-card">
+          <p class="story-text">
+            Welcome to the sunny stone courtyard under the banyan tree. The chalk grid is drawn, oil lamps glow, and the village elders are watching!
+          </p>
+          
+          <div class="quick-rules">
+            <div class="rule-item">
+              <span class="rule-icon">🎯</span>
+              <span><strong>Toss Stone:</strong> Aim flat pebble (*Kattakoi*) into the target cell.</span>
+            </div>
+            <div class="rule-item">
+              <span class="rule-icon">🦵</span>
+              <span><strong>Hop & Skip:</strong> Hop on 1 leg in single boxes, 2 legs in double boxes, skipping the stone cell!</span>
+            </div>
+            <div class="rule-item">
+              <span class="rule-icon">🪨</span>
+              <span><strong>Turn & Pick Up:</strong> Turn at cell 8, grab your stone on the way back, and hop out cleanly.</span>
+            </div>
+            <div class="rule-item">
+              <span class="rule-icon">👵</span>
+              <span><strong>Talk to NPCs:</strong> Touch Paatti, Anbu, Isai, and Malar around the courtyard for folklore & blessings!</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="start-btn" class="temple-btn glow-gold">
+          <span>ENTER COURTYARD & PLAY</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- NPC Interaction Dialogue Modal -->
+    <div id="npc-modal" class="modal-overlay hidden">
+      <div class="npc-dialog-card temple-frame">
+        <button id="npc-modal-close" class="close-btn">&times;</button>
+        <div class="npc-header">
+          <div id="npc-avatar-box" class="npc-avatar">👵</div>
+          <div class="npc-title-group">
+            <h3 id="npc-name" class="npc-name">Paatti (Grandmother)</h3>
+            <span id="npc-role" class="npc-role">Courtyard Elder</span>
+          </div>
+        </div>
+        
+        <div class="npc-body">
+          <p id="npc-dialogue" class="npc-dialogue-text">
+            "Slow and steady steps win the game, my child. Here is a blessing of steady balance for your round!"
+          </p>
+          
+          <div id="npc-blessing-box" class="blessing-received-card">
+            <span class="blessing-icon">✨</span>
+            <span id="npc-blessing-text" class="blessing-text">+25 Balance & Foul Shield Active!</span>
+          </div>
+        </div>
+
+        <button id="npc-modal-accept" class="temple-btn sm-btn">
+          <span>VANAKKAM (THANK YOU)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Light Narrator / Guide Modal -->
+    <div id="guide-modal" class="modal-overlay hidden">
+      <div class="guide-dialog-card temple-frame">
+        <div class="guide-header">
+          <div class="guide-avatar">👵</div>
+          <h3>Paatti's Courtyard Welcome</h3>
+        </div>
+        <div class="guide-content">
+          <p>Vanakkam! I am <strong>Paatti</strong>. Let me teach you how we play <em>Nondi</em> in our village:</p>
+          <ol class="guide-steps">
+            <li><strong>Toss the Stone:</strong> Throw your pebble into Cell 1 first. As you complete rounds, the target moves up to Cell 8.</li>
+            <li><strong>Single vs Double Boxes:</strong> Single boxes require hopping on 1 leg. Double boxes allow landing on 2 feet!</li>
+            <li><strong>Skip the Stone Box:</strong> Never land inside the box containing the stone!</li>
+            <li><strong>Retrieve & Exit:</strong> Reach the top arch (Cell 8), turn around, stop before the stone box, pick it up, and hop out past Cell 1.</li>
+            <li><strong>Blessings:</strong> Tap us villagers sitting around the courtyard for helpful gifts!</li>
+          </ol>
+        </div>
+        <button id="guide-dismiss-btn" class="temple-btn sm-btn glow-gold">
+          <span>I'M READY TO HOP!</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Round Complete Celebration Overlay -->
+    <div id="round-complete-screen" class="screen-overlay hidden">
+      <div class="temple-frame celebration-card">
+        <div class="celebration-icon">🔔</div>
+        <h2 class="celebration-title">ROUND COMPLETE!</h2>
+        <p id="round-complete-msg" class="celebration-msg">Clean landing and perfect pickup!</p>
+        
+        <div class="round-stats">
+          <div class="stat-item">
+            <span>Round Points:</span>
+            <strong id="round-points-val" class="gold-text">+150</strong>
+          </div>
+          <div class="stat-item">
+            <span>Next Target Cell:</span>
+            <strong id="next-cell-val" class="level-text">Cell 2</strong>
+          </div>
+        </div>
+
+        <button id="next-round-btn" class="temple-btn glow-gold">
+          <span>NEXT ROUND</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- OUT! Announcement Overlay Banner -->
+    <div id="out-banner" class="banner-popup hidden animate-pop">
+      <div class="banner-badge out-badge">
+        <span class="banner-icon">🚫</span>
+        <span class="banner-title">OUT!</span>
+        <span class="banner-sub">Pebble missed the courtyard grid!</span>
+      </div>
+    </div>
+
+    <!-- STONE NOT CLEAN Announcement Overlay Banner -->
+    <div id="foul-banner" class="banner-popup hidden animate-pop">
+      <div class="banner-badge foul-badge">
+        <span class="banner-icon">⚠️</span>
+        <span class="banner-title">STONE NOT CLEAN!</span>
+        <span id="foul-banner-sub" class="banner-sub">Landed on a chalk line or wrong box.</span>
+      </div>
+    </div>
+
+    <!-- Pickup Challenge Interactive Modal -->
+    <div id="pickup-modal" class="modal-overlay hidden">
+      <div class="pickup-dialog-card temple-frame animate-gopuram">
+        <div class="pickup-header">
+          <span class="pickup-icon">🪨</span>
+          <h3>PICKUP CHALLENGE</h3>
+        </div>
+        <p class="pickup-instr">
+          Time your grab! Click/tap <kbd>GRAB</kbd> or press <kbd>SPACE</kbd> when the pointer aligns inside the Golden Zone without hitting the obstacle!
+        </p>
+
+        <!-- Pickup Timing Bar Visual Container -->
+        <div class="pickup-gauge-outer">
+          <div id="pickup-sweet-spot" class="pickup-sweet-spot"></div>
+          <div id="pickup-obstacle-marker" class="pickup-obstacle">🐓</div>
+          <div id="pickup-slider-pointer" class="pickup-pointer"></div>
+        </div>
+
+        <button id="pickup-grab-btn" class="temple-btn glow-gold">
+          <span>✋ GRAB STONE NOW!</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Game Over Screen Overlay -->
+    <div id="game-over-screen" class="screen-overlay hidden">
+      <div class="temple-frame game-over-card">
+        <h1 class="game-over-title">RUN ENDED!</h1>
+        <p id="game-over-reason" class="game-over-reason">Too many fouls committed on the court.</p>
+        
+        <div class="stats-card">
+          <div class="stat-row">
+            <span class="stat-lbl">Final Score:</span>
+            <span id="final-score" class="stat-val gold-text">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-lbl">Rounds Cleared:</span>
+            <span id="final-rounds" class="stat-val level-text">0 / 8</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-lbl">OUT Fouls:</span>
+            <span id="final-out-fouls" class="stat-val foul-text">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-lbl">Line & Pickup Fouls:</span>
+            <span id="final-line-fouls" class="stat-val">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-lbl">Clean Hops:</span>
+            <span id="final-hops" class="stat-val">0</span>
+          </div>
+        </div>
+
+        <button id="restart-btn" class="temple-btn glow-gold">
+          <span>PLAY AGAIN</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Toast Floating Banner -->
+    <div id="toast-banner" class="toast-popup hidden">
+      <span id="toast-text">Foul Shield Active!</span>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

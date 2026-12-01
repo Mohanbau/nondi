@@ -1,0 +1,855 @@
+/* Custom properties for Nondi: Grama Grid Design System */
+:root {
+  --temple-gold: #FFD700;
+  --marigold: #FF9900;
+  --marigold-glow: #FFAE19;
+  --crimson-red: #8B0000;
+  --maroon-dark: #4A0000;
+  --terracotta: #A0522D;
+  --stone-dark: #2A2421;
+  --stone-mid: #3E3733;
+  --chalk-white: #FAF9F6;
+  --kavi-red: #B23B23;
+  --leaf-green: #2D5A27;
+  --gopuram-gold: #D4AF37;
+  --font-tamil: 'Kavivanar', 'Yatra One', cursive;
+  --font-display: 'Yatra One', cursive;
+  --font-sans: 'Outfit', sans-serif;
+  --foul-red: #E63946;
+  --success-green: #2A9D8F;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+body {
+  background-color: #120D0B;
+  color: var(--chalk-white);
+  font-family: var(--font-sans);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Main Viewport Container */
+#game-container {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  height: 100%;
+  max-height: 920px;
+  background-color: var(--stone-dark);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), 0 0 0 4px var(--gopuram-gold);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Canvases */
+#bg-canvas, #game-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#bg-canvas {
+  z-index: 1;
+}
+
+#game-canvas {
+  z-index: 2;
+}
+
+/* Utilities */
+.hidden {
+  display: none !important;
+}
+
+.gold-text {
+  color: var(--temple-gold) !important;
+  text-shadow: 0 0 6px rgba(255, 215, 0, 0.4);
+}
+
+.level-text {
+  color: var(--marigold) !important;
+}
+
+/* Top Bar Navigation & Brand */
+#top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 48px;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 16px;
+  background: linear-gradient(180deg, rgba(74, 0, 0, 0.85) 0%, rgba(42, 36, 33, 0.7) 100%);
+  border-bottom: 2px solid var(--gopuram-gold);
+  backdrop-filter: blur(4px);
+}
+
+.brand-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.temple-icon {
+  font-size: 1.2rem;
+}
+
+.brand-text {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--temple-gold);
+  letter-spacing: 0.05em;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+}
+
+.icon-btn {
+  background: rgba(212, 175, 55, 0.2);
+  border: 1.5px solid var(--gopuram-gold);
+  color: var(--temple-gold);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.icon-btn:hover {
+  transform: scale(1.1);
+  background: var(--gopuram-gold);
+  color: var(--maroon-dark);
+}
+
+/* UI Chrome / HUD */
+.overlay-ui {
+  position: absolute;
+  top: 48px;
+  left: 0;
+  width: 100%;
+  height: calc(100% - 48px);
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px;
+}
+
+.pointer-active {
+  pointer-events: auto !important;
+}
+
+/* Temple Gopuram Style Card Header */
+.gopuram-header {
+  background: rgba(42, 36, 33, 0.92);
+  border: 2.5px solid var(--gopuram-gold);
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), inset 0 0 10px rgba(212, 175, 55, 0.15);
+  position: relative;
+  pointer-events: auto;
+}
+
+.gopuram-header::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 8px;
+  background: var(--gopuram-gold);
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+}
+
+.hud-top-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.temple-card {
+  background: rgba(20, 15, 13, 0.7);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 8px;
+  padding: 6px 10px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hud-label {
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: var(--marigold);
+  letter-spacing: 0.08em;
+  margin-bottom: 2px;
+}
+
+.hud-value {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.fouls-indicator {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.foul-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--marigold);
+  border: 1.5px solid var(--temple-gold);
+  box-shadow: 0 0 4px var(--marigold);
+  transition: all 0.3s ease;
+}
+
+.foul-dot.foul-used {
+  background: var(--foul-red);
+  border-color: #FFAAAA;
+  box-shadow: 0 0 6px var(--foul-red);
+}
+
+.foul-dot.lucky-shield {
+  background: #00E5FF;
+  border-color: #FFFFFF;
+  box-shadow: 0 0 8px #00E5FF;
+}
+
+/* Balance Container */
+.balance-container {
+  width: 100%;
+}
+
+.balance-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--chalk-white);
+  margin-bottom: 3px;
+}
+
+.balance-bar-bg {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1.5px solid var(--gopuram-gold);
+  border-radius: 6px;
+  height: 12px;
+  overflow: hidden;
+  padding: 1.5px;
+}
+
+#balance-bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--marigold) 0%, var(--temple-gold) 100%);
+  border-radius: 4px;
+  transition: width 0.2s ease, background 0.3s ease;
+}
+
+/* Active Blessings Bar */
+.blessings-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.blessing-chip {
+  background: rgba(139, 0, 0, 0.6);
+  border: 1px solid var(--temple-gold);
+  border-radius: 12px;
+  padding: 2px 8px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--temple-gold);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  animation: pulseGlow 1.5s infinite alternate;
+}
+
+@keyframes pulseGlow {
+  0% { box-shadow: 0 0 2px var(--temple-gold); }
+  100% { box-shadow: 0 0 8px var(--temple-gold); }
+}
+
+/* Action Controls Bar */
+.action-bar {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  background: linear-gradient(180deg, var(--maroon-dark) 0%, var(--crimson-red) 100%);
+  border: 2px solid var(--gopuram-gold);
+  color: var(--temple-gold);
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 0.9rem;
+  padding: 10px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  transition: all 0.15s ease;
+  min-width: 140px;
+  justify-content: center;
+}
+
+.action-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  background: linear-gradient(180deg, var(--crimson-red) 0%, var(--marigold) 100%);
+  color: var(--maroon-dark);
+  box-shadow: 0 6px 16px rgba(255, 215, 0, 0.4);
+}
+
+.action-btn:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+.primary-btn {
+  background: linear-gradient(180deg, #A0522D 0%, #D4AF37 100%);
+  color: #120D0B;
+  font-size: 1rem;
+}
+
+.secondary-btn {
+  background: linear-gradient(180deg, #3E3733 0%, #5E534C 100%);
+  color: var(--chalk-white);
+  border-color: var(--marigold);
+}
+
+.accent-btn {
+  background: linear-gradient(180deg, #8B0000 0%, #E63946 100%);
+  color: #FFF;
+}
+
+.success-btn {
+  background: linear-gradient(180deg, #2D5A27 0%, #2A9D8F 100%);
+  color: #FFF;
+}
+
+.key-hints {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.key-hint {
+  font-size: 0.65rem;
+  color: rgba(250, 249, 246, 0.7);
+  background: rgba(0,0,0,0.4);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+kbd {
+  background: var(--temple-gold);
+  color: var(--maroon-dark);
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-size: 0.65rem;
+}
+
+/* Modals & Overlays */
+.screen-overlay, .modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(18, 13, 11, 0.88);
+  backdrop-filter: blur(6px);
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.temple-frame {
+  background: linear-gradient(180deg, rgba(62, 55, 51, 0.95) 0%, rgba(42, 36, 33, 0.98) 100%);
+  border: 3px solid var(--gopuram-gold);
+  border-radius: 16px;
+  padding: 24px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(212, 175, 55, 0.2);
+  text-align: center;
+  position: relative;
+}
+
+.animate-gopuram {
+  animation: slideDown 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes slideDown {
+  0% { transform: translateY(-30px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.temple-header-decoration {
+  margin-bottom: 16px;
+}
+
+.game-title {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  color: var(--temple-gold);
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+}
+
+.subtitle-tamil {
+  font-family: var(--font-tamil);
+  font-size: 1.1rem;
+  color: var(--marigold);
+  margin-top: 2px;
+}
+
+.tagline {
+  font-size: 0.8rem;
+  color: rgba(250, 249, 246, 0.8);
+  margin-top: 4px;
+  font-style: italic;
+}
+
+.courtyard-intro-card {
+  background: rgba(20, 15, 13, 0.8);
+  border: 1px dashed rgba(212, 175, 55, 0.4);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.story-text {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  margin-bottom: 12px;
+  color: rgba(250, 249, 246, 0.9);
+}
+
+.quick-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rule-item {
+  font-size: 0.78rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.3;
+}
+
+.rule-icon {
+  font-size: 1rem;
+}
+
+.temple-btn {
+  background: linear-gradient(180deg, var(--marigold) 0%, var(--gopuram-gold) 100%);
+  color: var(--maroon-dark);
+  border: 2px solid var(--temple-gold);
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 1.1rem;
+  padding: 12px 24px;
+  border-radius: 12px;
+  cursor: pointer;
+  width: 100%;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  transition: all 0.2s ease;
+}
+
+.temple-btn:hover {
+  transform: scale(1.04);
+  background: linear-gradient(180deg, var(--temple-gold) 0%, #FFF 100%);
+  box-shadow: 0 8px 24px rgba(255, 215, 0, 0.5);
+}
+
+.glow-gold {
+  box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+}
+
+.sm-btn {
+  font-size: 0.9rem;
+  padding: 8px 16px;
+  margin-top: 12px;
+}
+
+/* NPC Dialog Card */
+.npc-dialog-card {
+  max-width: 380px;
+  text-align: left;
+}
+
+.close-btn {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  background: transparent;
+  border: none;
+  color: var(--temple-gold);
+  font-size: 1.6rem;
+  cursor: pointer;
+}
+
+.npc-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1.5px dashed rgba(212, 175, 55, 0.3);
+  padding-bottom: 10px;
+}
+
+.npc-avatar {
+  font-size: 2.2rem;
+  background: rgba(139, 0, 0, 0.5);
+  border: 2px solid var(--gopuram-gold);
+  border-radius: 50%;
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.npc-name {
+  font-family: var(--font-display);
+  color: var(--temple-gold);
+  font-size: 1.3rem;
+}
+
+.npc-role {
+  font-size: 0.75rem;
+  color: var(--marigold);
+  display: block;
+}
+
+.npc-dialogue-text {
+  font-size: 0.88rem;
+  line-height: 1.4;
+  font-style: italic;
+  margin-bottom: 14px;
+  color: rgba(250, 249, 246, 0.95);
+}
+
+.blessing-received-card {
+  background: rgba(42, 90, 39, 0.4);
+  border: 1.5px solid var(--success-green);
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #A8F0DF;
+}
+
+/* Guide Modal */
+.guide-dialog-card {
+  max-width: 400px;
+  text-align: left;
+}
+
+.guide-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.guide-avatar {
+  font-size: 1.8rem;
+}
+
+.guide-steps {
+  margin-left: 18px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+
+  margin-top: 10px;
+  margin-bottom: 15px;
+}
+
+.guide-steps li {
+  margin-bottom: 8px;
+}
+
+/* Celebration & Game Over Screens */
+.celebration-card, .game-over-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.celebration-icon {
+  font-size: 3rem;
+  margin-bottom: 6px;
+  animation: ringBell 0.6s ease infinite alternate;
+}
+
+@keyframes ringBell {
+  0% { transform: rotate(-10deg); }
+  100% { transform: rotate(10deg); }
+}
+
+.celebration-title {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  color: var(--temple-gold);
+  margin-bottom: 4px;
+}
+
+.celebration-msg {
+  font-size: 0.85rem;
+  color: rgba(250, 249, 246, 0.8);
+  margin-bottom: 16px;
+}
+
+.round-stats, .stats-card {
+  background: rgba(20, 15, 13, 0.8);
+  border: 1px solid var(--gopuram-gold);
+  border-radius: 10px;
+  padding: 12px;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.stat-item, .stat-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  padding: 6px 0;
+  border-bottom: 1px dashed rgba(212, 175, 55, 0.2);
+}
+
+.stat-item:last-child, .stat-row:last-child {
+  border-bottom: none;
+}
+
+.game-over-title {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  color: var(--foul-red);
+  margin-bottom: 4px;
+}
+
+.game-over-reason {
+  font-size: 0.85rem;
+  color: rgba(250, 249, 246, 0.8);
+  margin-bottom: 16px;
+}
+
+/* Toast Banner */
+.toast-popup {
+  position: absolute;
+  top: 170px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, var(--maroon-dark) 0%, var(--crimson-red) 100%);
+  border: 2px solid var(--temple-gold);
+  color: var(--temple-gold);
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  z-index: 80;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+  pointer-events: none;
+  animation: toastFade 2.5s forwards;
+}
+
+@keyframes toastFade {
+  0% { opacity: 0; transform: translate(-50%, -10px); }
+  15% { opacity: 1; transform: translate(-50%, 0); }
+  80% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -10px); }
+}
+
+.foul-text {
+  color: var(--foul-red) !important;
+  font-weight: 800;
+}
+
+/* OUT! and STONE NOT CLEAN Banner Popups */
+.banner-popup {
+  position: absolute;
+  top: 35%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 120;
+  pointer-events: none;
+}
+
+.animate-pop {
+  animation: bannerPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes bannerPop {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+.banner-badge {
+  padding: 16px 28px;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.out-badge {
+  background: linear-gradient(180deg, #8B0000 0%, #B22222 100%);
+  border: 3px solid var(--temple-gold);
+  color: #FFF;
+}
+
+.foul-badge {
+  background: linear-gradient(180deg, #A0522D 0%, #D4501E 100%);
+  border: 3px solid var(--marigold);
+  color: #FFF;
+}
+
+.banner-icon {
+  font-size: 2.5rem;
+  margin-bottom: 4px;
+}
+
+.banner-title {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  letter-spacing: 0.05em;
+  text-shadow: 2px 2px 6px rgba(0,0,0,0.8);
+  line-height: 1;
+}
+
+.banner-sub {
+  font-size: 0.85rem;
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.95);
+  font-weight: 600;
+}
+
+/* Pickup Challenge UI */
+.pickup-dialog-card {
+  max-width: 420px;
+  width: 100%;
+}
+
+.pickup-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.pickup-icon {
+  font-size: 2rem;
+}
+
+.pickup-header h3 {
+  font-family: var(--font-display);
+  color: var(--temple-gold);
+  font-size: 1.5rem;
+}
+
+.pickup-instr {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  margin-bottom: 16px;
+  color: rgba(250, 249, 246, 0.9);
+}
+
+.pickup-gauge-outer {
+  position: relative;
+  width: 100%;
+  height: 38px;
+  background: rgba(0, 0, 0, 0.6);
+  border: 2px solid var(--gopuram-gold);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 18px;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,0.8);
+}
+
+.pickup-sweet-spot {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  left: 40%;
+  width: 25%;
+  background: linear-gradient(90deg, #2A9D8F 0%, #A8F0DF 50%, #2A9D8F 100%);
+  box-shadow: 0 0 10px #2A9D8F;
+  border-left: 2px solid var(--temple-gold);
+  border-right: 2px solid var(--temple-gold);
+}
+
+.pickup-obstacle {
+  position: absolute;
+  top: 50%;
+  left: 60%;
+  transform: translate(-50%, -50%);
+  font-size: 1.4rem;
+  z-index: 5;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+}
+
+.pickup-pointer {
+  position: absolute;
+  top: 0;
+  left: 0%;
+  width: 8px;
+  height: 100%;
+  background: var(--temple-gold);
+  box-shadow: 0 0 12px var(--temple-gold), 0 0 4px #FFF;
+  border-radius: 4px;
+  z-index: 10;
+  transform: translateX(-50%);
+}
+
